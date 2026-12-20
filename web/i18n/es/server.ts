@@ -358,7 +358,7 @@ export const ES_SERVER: Record<string, string> = {
   "{name} API key": "Clave API de {name}",
   "The agent gets it as {key}; no sign-in needed.": "El agente la recibe como {key}; no requiere inicio de sesión.",
   "Key names that start with AGENT_ are for coding agents; pick another name.": "Los nombres de clave que empiezan por AGENT_ son para agentes de código; elige otro nombre.",
-  "Your Claude account (switch accounts with taskdesk).": "Tu cuenta de Claude (cambia de cuenta con taskdesk).",
+  "Claude Code agent: sign in with your Claude plan (Pro or Max).": "Agente Claude Code: inicia sesión con tu plan de Claude (Pro o Max).",
   "Any model on OpenRouter, also open-source models. Runs on Claude Code, or on Dreamshift's own agent loop without it.": "Cualquier modelo en OpenRouter, incluidos modelos de código abierto. Se ejecuta en Claude Code o en el propio bucle de agente de Dreamshift sin él.",
   "OpenAI Codex agent: sign in with your ChatGPT plan, or use an OpenAI API key.": "Agente OpenAI Codex: inicia sesión con tu plan de ChatGPT o usa una clave API de OpenAI.",
   "Google Antigravity agent (Gemini): sign in with your Google account and its Google AI plan (Pro or Ultra for Gemini 4 Neon).": "Agente Google Antigravity (Gemini): inicia sesión con tu cuenta de Google y su plan de Google AI (Pro o Ultra para Gemini 4 Neon).",

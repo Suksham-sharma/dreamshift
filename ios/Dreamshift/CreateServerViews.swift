@@ -249,7 +249,7 @@ struct SetupWizardView: View {
             let failed = w?.phase == "failed" || createFailed || engine.ended != nil
             let canConnect = engine.join != nil && !joining
             return failed ? tr("Hmm, something got stuck. Let’s look.") : canConnect ? tr("Your server is ready!") : tr("Grab a coffee, I’ll keep an eye on it.")
-        case .invite?: return tr("Welcome back!")
+        case .invite?: return tr("Almost there.")
         default: return nil
         }
     }

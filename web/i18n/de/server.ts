@@ -390,7 +390,7 @@ export const DE_SERVER: Record<string, string> = {
   "{name} API key": "{name}-API-Schlüssel",
   "The agent gets it as {key}; no sign-in needed.": "Der Agent bekommt ihn als {key}; keine Anmeldung nötig.",
   'Key names that start with AGENT_ are for coding agents; pick another name.': 'Schlüsselnamen mit AGENT_ am Anfang sind für Coding-Agenten; wähle einen anderen Namen.',
-  "Your Claude account (switch accounts with taskdesk).": "Dein Claude-Konto (Konten wechselst du mit taskdesk).",
+  "Claude Code agent: sign in with your Claude plan (Pro or Max).": "Claude-Code-Agent: melde dich mit deinem Claude-Tarif an (Pro oder Max).",
   "Any model on OpenRouter, also open-source models. Runs on Claude Code, or on Dreamshift's own agent loop without it.": "Jedes Modell auf OpenRouter, auch Open-Source-Modelle. Läuft auf Claude Code oder ohne es auf Dreamshifts eigener Agentenschleife.",
   "OpenAI Codex agent: sign in with your ChatGPT plan, or use an OpenAI API key.": "OpenAI-Codex-Agent: melde dich mit deinem ChatGPT-Tarif an oder nutze einen OpenAI-API-Schlüssel.",
   "Google Antigravity agent (Gemini): sign in with your Google account and its Google AI plan (Pro or Ultra for Gemini 4 Neon).": "Google-Antigravity-Agent (Gemini): melde dich mit deinem Google-Konto und seinem Google-AI-Tarif an (Pro oder Ultra für Gemini 4 Neon).",

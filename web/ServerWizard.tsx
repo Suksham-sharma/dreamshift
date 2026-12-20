@@ -1043,7 +1043,7 @@ export function ServerWizard({ flow, ctx, go, jump, back, leave, preset }: Serve
     const expired = phone?.state === 'expired';
     const onPhone = via === 'phone' && phoneOk;
     screen = {
-      mascot: tr('Welcome back!'),
+      mascot: tr('Almost there.'),
       title: tr('Connect to your server'),
       foot: onPhone
         ? { back: backFoot, ...(expired ? { primary: { label: tr('Show a new code'), onClick: newPhoneCode } } : {}) }

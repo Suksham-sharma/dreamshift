@@ -887,7 +887,6 @@ export const ES_ONBOARDING: Record<string, string> = {
   "Hide the setup text": "Ocultar el texto de configuración",
   "Show the setup text again": "Mostrar el texto de configuración de nuevo",
   "Connecting… The desktop app asks once, then opens your server.": "Conectando… La app de escritorio pregunta una vez y luego abre tu servidor.",
-  "Welcome back!": "¡Bienvenido de nuevo!",
   "Connect to your server": "Conéctate a tu servidor",
   "Invite link": "Enlace de invitación",
   "Copy the problem as a prompt for Claude Code, Codex or another coding agent (A)": "Copiar el problema como prompt para Claude Code, Codex u otro agente de código (A)",
