@@ -87,7 +87,8 @@ const cuaGrant = (): Promise<CuaPermissions> => {
 export const canAllowMac = (onServer = false) =>
   preview || (navigator.userAgent.includes('Electron') && navigator.userAgent.includes('Mac') && !!app()?.permissions && (!onServer || !!app()?.cuaStatus));
 
-type Row = { key: string; label: string; why: string; on: boolean | null; act?: () => void; actLabel?: string; note?: string; busy?: boolean; status?: string; error?: string };
+/** `todo`: not set up yet, a normal first state (Cua Driver not installed yet): the neutral look, never the error's. */
+type Row = { key: string; label: string; why: string; on: boolean | null; todo?: boolean; act?: () => void; actLabel?: string; note?: string; busy?: boolean; status?: string; error?: string };
 type InstallState = InstallItem['state'];
 // A completed install can reach the UI before the cached permission probe sees the new driver.
 const DETECTION_RECHECKS = 3;
@@ -249,6 +250,7 @@ export function AllowMac({ only, onServer = false }: { only?: 'computer'; onServ
       label: tr('Computer use (Cua Driver)'),
       why: tr('Agents click and type in apps in the background, never with your mouse. Cua Driver needs Accessibility (press buttons, type) and Screen Recording (see the app).'),
       on: !busy && cua.installed && both,
+      todo: !cua.installed && !error,
       act: () => void actOnCua(cua.installed),
       actLabel: error ? tr('Retry') : cua.installed ? tr('Allow…') : tr('Install'),
       busy, status, error,
@@ -262,8 +264,8 @@ export function AllowMac({ only, onServer = false }: { only?: 'computer'; onServ
   return (
     <ul className="tour-checks">
       {rows.map((r) => (
-        <li key={r.key} className={`tour-check ${r.on ? 'ok' : r.busy || r.on === null ? 'warn' : 'bad'}`}>
-          <span className="tour-check-mark">{r.busy ? <Skeleton shape="circle" /> : <StatusMark state={r.on ? 'ok' : r.on === null ? 'idle' : 'error'} size={20} />}</span>
+        <li key={r.key} className={`tour-check ${r.on ? 'ok' : r.busy || r.on === null || r.todo ? 'warn' : 'bad'}`}>
+          <span className="tour-check-mark">{r.busy ? <Skeleton shape="circle" /> : <StatusMark state={r.on ? 'ok' : r.on === null || r.todo ? 'idle' : 'error'} size={20} />}</span>
           <span className="tour-check-text">
             <b>{r.label}</b>
             <span>{r.why}</span>

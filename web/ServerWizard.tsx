@@ -1043,7 +1043,7 @@ export function ServerWizard({ flow, ctx, go, jump, back, leave, preset }: Serve
     const expired = phone?.state === 'expired';
     const onPhone = via === 'phone' && phoneOk;
     screen = {
-      mascot: tr('Welcome back!'),
+      mascot: tr('Welcome!'),
       title: tr('Connect to your server'),
       foot: onPhone
         ? { back: backFoot, ...(expired ? { primary: { label: tr('Show a new code'), onClick: newPhoneCode } } : {}) }
@@ -1116,6 +1116,7 @@ export function ServerWizard({ flow, ctx, go, jump, back, leave, preset }: Serve
               </div>
               {joinErr && <p className="tm-note err">{joinErr}</p>}
               <p className="tour-note">{tn('Get one on a device that uses your server: {path}.', { path: <b>{tr('Settings › Environments › Add › Add computer')}</b> })}</p>
+              <p className="tour-note">{tn('Just installed the server? Its install printed one at the end. On the server itself, {cmd} makes a new one.', { cmd: <code>sudo taskdesk-join</code> })}</p>
             </>
           )}
         </form>

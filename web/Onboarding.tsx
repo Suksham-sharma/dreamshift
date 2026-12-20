@@ -21,7 +21,7 @@ import { ConnectModel, type ModelFoot } from './TourModel.tsx';
 import { AllowMac, canAllowMac } from './AllowMac.tsx';
 import { forgetFlow, keepFlow, savedFlow } from './tourresume.ts';
 import { follow, stepMark } from './tourfollow.ts';
-import { ImportComputer, type ImportControls } from './ImportComputer.tsx';
+import { ImportComputer, type ImportControls, type ImportOpen } from './ImportComputer.tsx';
 import { ImportSessions } from './ImportSessions.tsx';
 import { tourButton } from './importcomputer.ts';
 import { rowsOf } from './sessionpick.ts';
@@ -296,6 +296,24 @@ export function Onboarding({
     if (ctx) setFlow(begin(ctx));
   }, [ctx]);
   const backFn = flow && flow.history.length ? goBack : undefined;
+  // "Bring your work": the import list's AI account and GitHub rows go back to their own screen of this tour, which
+  // comes before it (passed or skipped), instead of "Later in the setup". Not shown in this tour (GitHub without
+  // coding): it stays for the checklist.
+  const importScreen = (what: ImportOpen): ScreenId | null => (what === 'github' ? 'github' : what === 'accounts' ? 'model' : null);
+  const canOpenImport = useCallback(
+    (what: ImportOpen) => {
+      const to = importScreen(what);
+      return !!to && !!ctx && isShown(to, ctx, flow?.answers ?? {});
+    },
+    [ctx, flow?.answers],
+  );
+  const openImport = useCallback(
+    (what: ImportOpen) => {
+      const to = importScreen(what);
+      if (to && canOpenImport(what)) jumpTo(to);
+    },
+    [canOpenImport, jumpTo],
+  );
 
   const next = useCallback(() => {
     if (!at || at === END) return;
@@ -603,7 +621,7 @@ export function Onboarding({
             ))}
           </div>
           {/* Also on a server: the app adds its login item there too (the Mac's link to the server runs in it). */}
-          {onMac && inElectron && <p className="tour-note">{tr('When you continue, macOS shows a notice that Dreamshift can run in the background. That is expected: it keeps your agents working while the window is closed.')}</p>}
+          {onMac && inElectron && <p className="tour-note">{tr('macOS may show a notice that Dreamshift can run in the background. That is expected: it keeps your agents working while the window is closed.')}</p>}
         </WizardScreen>
       )}
 
@@ -649,7 +667,7 @@ export function Onboarding({
             <>
               <p className="wz-sub">{tr('Your setup')}</p>
               <div className="import-list">
-                <ImportComputer fresh bindKeys={bindImportKeys} serverHost={location.hostname} onControls={setImportCtl} />
+                <ImportComputer fresh bindKeys={bindImportKeys} serverHost={location.hostname} onControls={setImportCtl} onOpen={openImport} canOpen={canOpenImport} />
               </div>
             </>
           )}

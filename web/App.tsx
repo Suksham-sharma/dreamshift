@@ -1,5 +1,5 @@
 import { PHONE_QUERY, useMedia } from "./useMedia.ts";
-import { applyWebBrand, brandState, parseBrandOverride, readLocalBrand, writeLocalBrand, type Brand, type BrandOverride } from "./brand.ts";
+import { applyWebBrand, brandBeforeKnown, brandState, parseBrandOverride, readLocalBrand, writeLocalBrand, type Brand, type BrandOverride } from "./brand.ts";
 import { BrandReveal } from "./BrandReveal.tsx";
 import { DrawerHead, FrameNav, SideBrand, SideNewChat, SideViews } from "./SideChrome.tsx";
 import { BotDetails, BotTopBento, type BentoViewKind } from "./BotDetails.tsx";
@@ -3805,7 +3805,7 @@ export function App() {
   // v0.6.0 brand & rebrand reveal state (web/brand.ts): existing users start as Taskdesk and switch after the reveal.
   const brandReady = startKnown || brandOverride !== null;
   const brandDecision = useMemo(() => {
-    if (!brandReady) return { brand: (readLocalBrand() ?? "taskdesk") as Brand, showReveal: false };
+    if (!brandReady) return { brand: brandBeforeKnown(readLocalBrand()), showReveal: false };
     return brandState({
       existingUser: onboardedAt !== null,
       revealed: brandRevealed === true || readLocalBrand() === "dreamshift",

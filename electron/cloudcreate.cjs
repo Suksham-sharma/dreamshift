@@ -327,7 +327,7 @@ const hetzner = {
   },
   async addKey(http, key) {
     try {
-      return (await http('POST', '/ssh_keys', { name: `taskdesk ${key.md5.slice(0, 11)}`, public_key: key.publicKey })).ssh_key.id;
+      return (await http('POST', '/ssh_keys', { name: `dreamshift ${key.md5.slice(0, 11)}`, public_key: key.publicKey })).ssh_key.id;
     } catch (err) {
       if (err.status !== 409) throw err;
       const found = await http('GET', `/ssh_keys?fingerprint=${encodeURIComponent(key.md5)}`);
@@ -394,7 +394,7 @@ const digitalocean = {
   },
   async addKey(http, key) {
     try {
-      return (await http('POST', '/account/keys', { name: `taskdesk ${key.md5.slice(0, 11)}`, public_key: key.publicKey })).ssh_key.id;
+      return (await http('POST', '/account/keys', { name: `dreamshift ${key.md5.slice(0, 11)}`, public_key: key.publicKey })).ssh_key.id;
     } catch (err) {
       if (err.status !== 422) throw err;
       return (await http('GET', `/account/keys/${encodeURIComponent(key.md5)}`)).ssh_key.id;
@@ -450,7 +450,7 @@ const vultr = {
     const list = await http('GET', '/ssh-keys?per_page=500');
     const have = (list.ssh_keys || []).find((k) => String(k.ssh_key || '').split(/\s+/).slice(0, 2).join(' ') === key.publicKey);
     if (have) return have.id;
-    return (await http('POST', '/ssh-keys', { name: `taskdesk ${key.md5.slice(0, 11)}`, ssh_key: key.publicKey })).ssh_key.id;
+    return (await http('POST', '/ssh-keys', { name: `dreamshift ${key.md5.slice(0, 11)}`, ssh_key: key.publicKey })).ssh_key.id;
   },
   async create(http, { region, size, userData, keyId, requestId }) {
     const os = await http('GET', '/os?per_page=500');

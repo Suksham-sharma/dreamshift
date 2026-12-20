@@ -249,7 +249,7 @@ struct SetupWizardView: View {
             let failed = w?.phase == "failed" || createFailed || engine.ended != nil
             let canConnect = engine.join != nil && !joining
             return failed ? tr("Hmm, something got stuck. Let’s look.") : canConnect ? tr("Your server is ready!") : tr("Grab a coffee, I’ll keep an eye on it.")
-        case .invite?: return tr("Welcome back!")
+        case .invite?: return tr("Welcome!")
         default: return nil
         }
     }
@@ -694,7 +694,7 @@ struct SetupWizardView: View {
             }
             SetupSecondaryButton(title: tr("Scan the QR code"), systemImage: "qrcode.viewfinder", disabled: joining) { scanning = true }
             if let joinError { Text(joinError).font(.footnote).foregroundStyle(Palette.danger).textSelection(.enabled) }
-            Text(tr("Where to find it: on a computer that already uses this server, open Settings › Environments › Add › Add computer. Or ask the person who set it up. On the server itself, {cmd} makes a new one.", ["cmd": "sudo taskdesk-join"]))
+            Text(tr("Where to find it: on a computer that already uses this server, open Settings › Environments › Add › Add computer. Or ask the person who set it up. Just installed the server? Its install printed one at the end. On the server itself, {cmd} makes a new one.", ["cmd": "sudo taskdesk-join"]))
                 .font(.caption).foregroundStyle(Palette.inkFaint)
             SetupPrimaryButton(title: joining ? tr("Connecting…") : tr(SetupFlow.screen(.invite).primary),
                                disabled: invite.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, busy: joining) { joinInvite() }

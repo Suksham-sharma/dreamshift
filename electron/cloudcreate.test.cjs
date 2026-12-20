@@ -166,6 +166,9 @@ test('Hetzner: catalog with per-location gross prices, create with user data, ke
   assert.equal(create.user_data, '#cloud-config\n');
   assert.deepEqual(create.ssh_keys, [77]);
   assert.equal(create.location, 'fsn1');
+  // The key's name the person sees in the console says Dreamshift; an older "taskdesk …" key of the same fingerprint
+  // conflicts (409) and is found by its fingerprint, so it is reused.
+  assert.equal(calls.find((c) => c.path === '/ssh_keys').body.name, `dreamshift ${KEY.md5.slice(0, 11)}`);
 });
 
 test('DigitalOcean: Basic sizes, plain user data, IP polled, key by fingerprint', async () => {
@@ -191,6 +194,7 @@ test('DigitalOcean: Basic sizes, plain user data, IP polled, key by fingerprint'
   assert.equal(body.image, 'ubuntu-24-04-x64');
   assert.equal(body.user_data, 'UD');
   assert.deepEqual(body.ssh_keys, [512]);
+  assert.equal(calls.find((c) => c.path === '/account/keys').body.name, `dreamshift ${KEY.md5.slice(0, 11)}`);
   assert.deepEqual(steps, ['Adding your SSH key', 'Creating the server at DigitalOcean', 'Waiting for its IP address', 'Waiting for its IP address']);
 });
 
@@ -421,4 +425,13 @@ test('a phone reads its own words: Vultr wants Any IPv4 there (a phone changes i
   const offline = async () => { throw new TypeError('fetch failed'); };
   const away = await cc.makeHttp('vultr', 'k', { fetchImpl: offline, device: 'phone' })('GET', '/regions').catch((e) => e);
   assert.match(away.key, /from this phone/);
+});
+
+test('Vultr: an SSH key already there (an older "taskdesk …" one) is found by its public key; a new one is named dreamshift', async () => {
+  const old = fake({ 'GET /ssh-keys?per_page=500': { ssh_keys: [{ id: 'k-old', name: `taskdesk ${KEY.md5.slice(0, 11)}`, ssh_key: `${KEY.publicKey} me` }] } });
+  assert.equal(await cc.PROVIDERS.vultr.addKey(old.http, KEY), 'k-old');
+  assert.equal(old.calls.some((c) => c.method === 'POST'), false);
+  const fresh = fake({ 'GET /ssh-keys?per_page=500': { ssh_keys: [] }, 'POST /ssh-keys': { ssh_key: { id: 'k-new' } } });
+  assert.equal(await cc.PROVIDERS.vultr.addKey(fresh.http, KEY), 'k-new');
+  assert.equal(fresh.calls.find((c) => c.path === '/ssh-keys').body.name, `dreamshift ${KEY.md5.slice(0, 11)}`);
 });
