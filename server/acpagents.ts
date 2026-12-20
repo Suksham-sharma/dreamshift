@@ -31,7 +31,9 @@ export type AcpAgentSpec = {
   system: string;
   /** Arguments that start its ACP server on stdio. */
   args: string[];
-  /** Fixed environment it needs (the wrapper sets the same for its mode). */
+  /** Fixed environment it needs (the wrapper sets the same for its mode, the sign-in terminal gets it too). Every agent
+   *  with an updater of its own turns it off here, so it stays on the version pinned in deploy/acp-agents.json (#5800;
+   *  acpagents.test.ts `UPDATE_SWITCHES`). */
   env?: Record<string, string>;
   /** Folders before the PATH (an adapter that starts another CLI: pi-acp runs `pi`). The wrapper sets the same. */
   path?: string[];
@@ -105,6 +107,8 @@ export const AGENTS: AcpAgentSpec[] = [
     system: sys('kiro', 'kirocli/bin/kiro-cli'),
     // V3 speaks ACP with session config options; `--auth-method=cli` keeps its tokens inside Kiro (T3 Code's Kiro driver).
     args: ['acp', '--agent-engine=v3', '--auth-method=cli'],
+    // Else an ACP session downloads the newest kiro-cli in the background and swaps it in for its own file.
+    env: { KIRO_NO_AUTO_UPDATE: '1' },
     login: ['login'],
     status: ['whoami', '--format', 'json'],
     // Autopilot: no review of a turn's changes before it ends (Supervised asks).
@@ -123,6 +127,8 @@ export const AGENTS: AcpAgentSpec[] = [
     bin: 'opencode',
     system: sys('opencode', 'opencode'),
     args: ['acp'],
+    // Its update check (and upgrade) at the start of its own terminal app.
+    env: { OPENCODE_DISABLE_AUTOUPDATE: '1' },
     login: ['auth', 'login'],
     hint: 'The open-source OpenCode agent with the providers you connect in it (opencode auth login).',
     short: 'Bring any model.',
@@ -136,6 +142,7 @@ export const AGENTS: AcpAgentSpec[] = [
     vendor: 'cursor',
     bin: 'cursor-agent',
     system: sys('cursor', 'dist-package/cursor-agent'),
+    // No env switch needed: its updater runs only in its own chat app, never in `acp`, `login` or `status`.
     args: ['acp'],
     login: ['login'],
     status: ['status'],
@@ -152,6 +159,10 @@ export const AGENTS: AcpAgentSpec[] = [
     bin: 'gemini',
     system: sys('gemini', 'node_modules/.bin/gemini'),
     args: ['--acp'],
+    // Its updater only reads settings (no env switch): the sign-in terminal would run `npm install -g` a newer one.
+    // install-acp-agent.sh writes this root-owned defaults file from the pin's `settings` (auto update and its check
+    // off); the lowest settings level, so a computer without the file keeps everything else as it was.
+    env: { GEMINI_CLI_SYSTEM_DEFAULTS_PATH: `${AGENTS_ROOT}/gemini/system-defaults.json` },
     // A plain start signs in (a Google link, then a code) and stays open: the person types /quit after.
     login: [],
     fullAccessModes: ['yolo'],
@@ -169,6 +180,8 @@ export const AGENTS: AcpAgentSpec[] = [
     bin: 'copilot',
     system: sys('github-copilot-cli', 'node_modules/.bin/copilot'),
     args: ['--acp'],
+    // Else a session downloads a newer package into ~/.cache/copilot (and its own binary) and the next start runs it.
+    env: { COPILOT_AUTO_UPDATE: 'false' },
     login: [],
     hint: 'GitHub Copilot\'s agent with your Copilot plan (start copilot and type /login).',
     short: 'Sign in with your Copilot plan.',
@@ -204,7 +217,8 @@ export const AGENTS: AcpAgentSpec[] = [
     bin: 'pi-acp',
     system: sys('pi-acp', 'node_modules/.bin/pi-acp'),
     args: [],
-    // pi-acp starts `pi` itself; the pinned one sits next to it. No update check on every new session.
+    // pi-acp starts `pi` itself; the pinned one sits next to it. No update check on every new session. pi-acp's own
+    // update notice (`npm view …` at each session/new) has no switch; it only reads the version, never installs.
     env: { PI_SKIP_VERSION_CHECK: '1' },
     // Only `pi` (install-acp-agent.sh makes this folder from the pin's pathBins), never all of node_modules/.bin.
     path: [`${AGENTS_ROOT}/pi-acp/path`],
@@ -238,7 +252,7 @@ export const AGENTS: AcpAgentSpec[] = [
     bin: 'goose',
     system: sys('goose', 'goose'),
     args: ['acp'],
-    // Auto: goose runs its tools without asking.
+    // Auto: goose runs its tools without asking. It updates only through `goose update`, never by itself.
     env: { GOOSE_MODE: 'auto' },
     login: ['configure'],
     oneShot: false,
@@ -254,6 +268,10 @@ export const AGENTS: AcpAgentSpec[] = [
     bin: 'qwen',
     system: sys('qwen-code', 'node_modules/.bin/qwen'),
     args: ['--acp', '--experimental-skills'],
+    // Its start-up update check (the sign-in terminal's) installs a newer version into ~/.qwen/updates, which every
+    // later start runs instead of this one. The wrapper also pins the launcher to its own file
+    // (QWEN_CODE_MANAGED_NPM_PIN), so an update fetched before stays unused.
+    env: { QWEN_CODE_SKIP_UPDATE_CHECK_ONCE: 'true' },
     login: [],
     fullAccessModes: ['yolo'],
     hint: 'Alibaba\'s Qwen Code agent: sign in with Qwen OAuth or an API key (start qwen).',
