@@ -615,7 +615,7 @@ class Store(app: Application) : AndroidViewModel(app) {
             ?: currentServer.value?.takeIf { pairing.value?.mesh == link }?.let { cur -> list.indexOfFirst { it.id == cur } }
             ?: -1
         val id = if (idx >= 0) list[idx].id else currentServer.value?.takeIf { pairing.value?.mesh == link } ?: return
-        val label = if (idx >= 0) Servers.labels(list.map { it.saved }).getOrNull(idx) ?: list[idx].name.ifEmpty { list[idx].host }
+        val label = if (idx >= 0) Servers.labels(list.map { it.saved }).getOrNull(idx) ?: list[idx].name.ifEmpty { list[idx].shownHost }
         else pairing.value?.host ?: tr("the server")
         val wasLast = list.size <= 1
         removeServer(id, tellServer = false)
