@@ -236,7 +236,7 @@ fun ServerWizard(joining: Boolean, joinError: String?, onPair: (String) -> Boole
                 else -> tr("Grab a coffee, I’ll keep an eye on it.")
             }
         }
-        "invite" -> tr("Almost there.")
+        "invite" -> tr("Welcome back!")
         else -> null
     }
     Column(Modifier.fillMaxSize().background(p.bg).safeDrawingPadding()) {
