@@ -322,6 +322,15 @@ test('runOp is what `taskdesk memory <op> --json` runs: save, search, list, forg
   assert.throws(() => runOp('nope', {}, { home }), /unknown memory operation/)
 })
 
+test('runOp: get, forget and restore without a name say how to give one, not a TypeError', () => {
+  const { home } = fresh()
+  for (const op of ['get', 'forget', 'restore']) {
+    for (const input of [{}, { name: '' }, { name: '  ' }, { name: 42 }]) {
+      assert.throws(() => runOp(op, input, { home }), new RegExp(`memory ${op} needs the note's name: taskdesk memory ${op} <name>`))
+    }
+  }
+})
+
 test('sync: a note forgotten on one side goes to the other side\'s trash and out of both indexes', () => {
   const base = path.join(root, 'sync')
   const mac = new Store(path.join(base, 'mac'))

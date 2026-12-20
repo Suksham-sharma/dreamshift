@@ -43,6 +43,7 @@ export class Store {
 export function claudeFolders(home?: string, store?: string): string[];
 export function importClaude(opts?: { home?: string; store?: Store; folders?: string[]; now?: number; tz?: string | null }): { imported: string[]; updated: string[]; skipped: number; secrets: string[]; renamed: string[]; from: string[]; adopt?: unknown };
 export function adoptClaude(opts?: { home?: string; store?: string }): { changed: boolean; from: string | null; why?: string };
+export const NOTE_NAME_OPS: string[];
 export function runOp(op: string, input?: Record<string, unknown>, opts?: { home?: string; dir?: string | null }): unknown;
 export const LIKELY_DUPLICATE: number;
 export function unadoptClaude(opts?: { home?: string; store?: string }): { changed: boolean; to: string | null };

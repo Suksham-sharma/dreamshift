@@ -947,8 +947,13 @@ export function unadoptClaude({ home = os.homedir(), store = STORE_SETTING } = {
 
 // ---------- the command line (`taskdesk memory <op> --json`, input as JSON on stdin) ----------
 
+export const NOTE_NAME_OPS = ['get', 'forget', 'restore']
+
 /** One operation for the server (server/memory.ts). Every answer is JSON-safe. */
 export function runOp(op, input = {}, { home = os.homedir(), dir = null } = {}) {
+  if (NOTE_NAME_OPS.includes(op) && (typeof input.name !== 'string' || !input.name.trim())) {
+    throw new Error(`memory ${op} needs the note's name: taskdesk memory ${op} <name>, or {"name": "…"} on stdin`)
+  }
   const store = new Store(dir ? expand(dir, home) : storeDir(home), home)
   switch (op) {
     case 'list':

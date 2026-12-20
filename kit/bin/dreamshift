@@ -30,7 +30,7 @@ import { RESET_HINT, accountUsageLine, localTime } from '../lib/limits.mjs'
 import { appAccountUuid, appInstalled, quitApp, startApp, switchApp } from '../lib/app.mjs'
 import { blockedHint, chromeInstalled, extensionProfiles, isBlocked, switchChrome } from '../lib/chrome.mjs'
 import { sync } from '../lib/sync.mjs'
-import { runOp as runMemoryOp } from '../lib/memstore.mjs'
+import { runOp as runMemoryOp, NOTE_NAME_OPS } from '../lib/memstore.mjs'
 import { memorySync, saveMemoryConfig, loadMemoryConfig, CONFIG_FILE as MEMORY_CONFIG, SERVER_MEMORY_DIR } from '../lib/memsync.mjs'
 import { watch } from '../lib/watch.mjs'
 import { afterFirstLogin, startFirstLoginWatch } from '../lib/first-login.mjs'
@@ -165,9 +165,10 @@ Accounts
   memory setup <ssh host> [--user u] [--remote dir] [--local dir] | memory off | memory
                              where it syncs to (export-to sets it); memory: show the setting
   memory list|get|search|brief|save|forget|restore|reindex|lint|import [--adopt] [--json]
+                             the memory store every engine shares (~/.taskdesk/memory, docs/memory.md); input as JSON on stdin
+                             (get, forget and restore also take the note's name: memory get <name>)
   sessions list [--days n] | sessions show <claude|codex|antigravity> <id>
                              this computer's own Claude Code, Codex and Antigravity sessions as JSON (Dreamshift takes them over)
-                             the memory store every engine shares (~/.taskdesk/memory, docs/memory.md); input as JSON on stdin
 
 Setup
   setup [--profile a,b] [--profile-dir d,…] [--strict|--strict=all|--no-strict] [--focus|--no-focus] [--awake|--no-awake]
@@ -872,6 +873,8 @@ async function main() {
           if (raw) input = JSON.parse(raw)
         }
         if (sub === 'import' && flag('--adopt')) input.adopt = true
+        const [, name] = positional()
+        if (name && input.name === undefined && NOTE_NAME_OPS.includes(sub)) input.name = name
         try {
           const out = runMemoryOp(sub, input, opt('--dir') ? { dir: opt('--dir') } : {})
           console.log(flag('--json') ? JSON.stringify(out) : JSON.stringify(out, null, 2))
