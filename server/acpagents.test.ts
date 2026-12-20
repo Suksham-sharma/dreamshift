@@ -126,7 +126,7 @@ test('the wrapper has one mode per agent with exactly its file and env, and no o
   // Each agent's fixed env in the wrapper is the table's.
   for (const a of AGENTS) {
     const line = wrapper.match(new RegExp(`^\\s*acp-${a.id}\\)\\s+agent_env=\\(([^)]*)\\)`, 'm'));
-    const env = Object.fromEntries([...(line?.[1] ?? '').matchAll(/-E (\w+)=(\S+)/g)].map((m) => [m[1], m[2].replace('$AGENTS', AGENTS_ROOT)]));
+    const env = Object.fromEntries([...(line?.[1] ?? '').matchAll(/-E (\w+)=(\S+)/g)].map((m) => [m[1], m[2].replace(/^"(.*)"$/, '$1').replace('$AGENTS', AGENTS_ROOT)]));
     assert.deepEqual(env, a.env ?? {}, `${a.id}: env`);
   }
   // Each agent's PATH folders in the wrapper are the table's: only a folder the installer makes from the pin's

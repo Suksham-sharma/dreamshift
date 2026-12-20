@@ -283,7 +283,7 @@ mode_exe() {
   case "$1" in
     acp-kiro)      agent_env=(-E KIRO_NO_AUTO_UPDATE=1) ;;
     acp-opencode)  agent_env=(-E OPENCODE_DISABLE_AUTOUPDATE=1) ;;
-    acp-gemini)    agent_env=(-E GEMINI_CLI_SYSTEM_DEFAULTS_PATH=$AGENTS/gemini/system-defaults.json) ;;
+    acp-gemini)    agent_env=(-E GEMINI_CLI_SYSTEM_DEFAULTS_PATH="$AGENTS/gemini/system-defaults.json") ;;
     acp-github-copilot-cli) agent_env=(-E COPILOT_AUTO_UPDATE=false) ;;
     acp-muse-code) agent_env=(-E MUSE_EXPERIMENTAL_ACP=on -E MUSE_NO_AUTO_UPDATE=1) ;;
     acp-goose)     agent_env=(-E GOOSE_MODE=auto) ;;
