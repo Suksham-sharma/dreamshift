@@ -58,6 +58,18 @@ const DATA_DIR = process.env.TASKDESK_DATA ?? homeData();
 // ---------------------------------------------------------------------------------------------------------------
 // Chrome
 
+export const MOCK_KEYCHAIN_MARK = '.taskdesk-mock-keychain';
+
+export function mockKeychainArgs(dir: string, platform: NodeJS.Platform = process.platform): string[] {
+  if (platform !== 'darwin') return [];
+  const mark = path.join(dir, MOCK_KEYCHAIN_MARK);
+  const keychainProfile = fs.existsSync(path.join(dir, 'Local State')) && !fs.existsSync(mark);
+  if (keychainProfile) return [];
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(mark, '');
+  return ['--use-mock-keychain'];
+}
+
 /**
  * Google Chrome stable first, then Chromium, then Playwright's Chromium (arm64 has no Google Chrome for Linux).
  * Chrome on purpose: the server browser is driven over the Chrome DevTools Protocol (cdpmux.ts), which only
@@ -178,6 +190,7 @@ export class ServerBrowser {
       '--no-first-run',
       '--no-default-browser-check',
       '--password-store=basic',
+      ...mockKeychainArgs(o.dir),
       '--disable-dev-shm-usage',
       '--disable-background-networking',
       '--disable-sync',

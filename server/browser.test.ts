@@ -16,7 +16,7 @@ import type { LiveView as LiveViewT, ServerBrowser as ServerBrowserT } from './b
 // A throwaway data folder before anything reads it (people.json decides single-user or multiplayer).
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'td-browser-test-'));
 process.env.TASKDESK_DATA = path.join(TMP, 'data');
-const { LiveView, ServerBrowser, claimTab, onHandBack, findChrome, importLogin, navUrl, startEndpoint, desktopUA, webglArgs, hasGpu, profileNames, personProfiles, migrateDefaultProfile, ownedProfile, browserFor, activeProfileNames } = await import('./browser.ts');
+const { LiveView, ServerBrowser, mockKeychainArgs, MOCK_KEYCHAIN_MARK, claimTab, onHandBack, findChrome, importLogin, navUrl, startEndpoint, desktopUA, webglArgs, hasGpu, profileNames, personProfiles, migrateDefaultProfile, ownedProfile, browserFor, activeProfileNames } = await import('./browser.ts');
 const { reloadPeople, isMultiplayer, PEOPLE_FILE } = await import('./people.ts');
 
 const BIN = findChrome();
@@ -73,6 +73,19 @@ test('address bar: http(s) only', () => {
   assert.match(desktopUA(150), /Chrome\/150\.0\.0\.0 Safari/);
   assert.doesNotMatch(desktopUA(150), /Headless/);
   assert.deepEqual(profileNames({ TASKDESK_BROWSER_PROFILES: 'default, Work examplecorp ../x' }), ['default', 'work', 'examplecorp']);
+});
+
+test('macOS: a new profile uses the mock keychain, so Chrome for Testing never asks for "Chrome Safe Storage"; a profile already on the Keychain stays there (#6292)', () => {
+  const fresh = path.join(TMP, 'keychain-new');
+  assert.deepEqual(mockKeychainArgs(fresh, 'linux'), []);
+  assert.deepEqual(mockKeychainArgs(fresh, 'darwin'), ['--use-mock-keychain']);
+  fs.writeFileSync(path.join(fresh, 'Local State'), '{}');
+  assert.deepEqual(mockKeychainArgs(fresh, 'darwin'), ['--use-mock-keychain'], 'its next start too');
+  const old = path.join(TMP, 'keychain-old');
+  fs.mkdirSync(old);
+  fs.writeFileSync(path.join(old, 'Local State'), '{}');
+  assert.deepEqual(mockKeychainArgs(old, 'darwin'), [], 'its cookies are sealed with the Keychain key');
+  assert.ok(!fs.existsSync(path.join(old, MOCK_KEYCHAIN_MARK)));
 });
 
 test('WebGL without a GPU: SwiftShader on a Linux host with no render node only (#5328)', () => {
@@ -212,7 +225,7 @@ test('the Mac tunnel: /mac/<token> reaches the shared Chrome behind a Unix socke
   // Stand-in for the Mac: a second throwaway Chromium with a DevTools port on 127.0.0.1, put behind a Unix socket the
   // way the SSH reverse tunnel does it.
   const dir = path.join(TMP, 'mac-profile');
-  const mac = spawn(BIN!, [`--user-data-dir=${dir}`, '--headless=new', '--remote-debugging-port=0', '--no-first-run', 'about:blank'], { stdio: 'ignore' });
+  const mac = spawn(BIN!, [`--user-data-dir=${dir}`, ...mockKeychainArgs(dir), '--headless=new', '--remote-debugging-port=0', '--no-first-run', 'about:blank'], { stdio: 'ignore' });
   let port = 0;
   assert.ok(await until(() => {
     try {
@@ -365,7 +378,7 @@ test("browser_mac: an agent in the person's Chrome opens no file: page, uploads 
   await start();
   const { LIVE_VIDEO_DIR } = await import('./livevideo.ts');
   const dir = path.join(TMP, 'mac-profile-rules');
-  const mac = spawn(BIN!, [`--user-data-dir=${dir}`, '--headless=new', '--remote-debugging-port=0', '--enable-unsafe-extension-debugging', '--no-first-run', 'about:blank'], { stdio: 'ignore' });
+  const mac = spawn(BIN!, [`--user-data-dir=${dir}`, ...mockKeychainArgs(dir), '--headless=new', '--remote-debugging-port=0', '--enable-unsafe-extension-debugging', '--no-first-run', 'about:blank'], { stdio: 'ignore' });
   let port = 0;
   assert.ok(await until(() => {
     try {
