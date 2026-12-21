@@ -225,6 +225,11 @@ export function mergeUniversal(armDir, x64Dir, log = console.log) {
   log(`Universal: ${plan.lipo.length} binaries joined with lipo, ${plan.add.length} x64-only entries added.`);
 }
 
+export function placeBundle(electronApp, app, now = new Date()) {
+  fs.renameSync(electronApp, app);
+  fs.utimesSync(app, now, now);
+}
+
 /** Electron's own build for darwin-<arch>, checked against the checksums.json of the electron package. */
 async function electronFor(electronDir, arch, dest) {
   const { version } = JSON.parse(fs.readFileSync(path.join(electronDir, 'package.json'), 'utf8'));
@@ -315,7 +320,7 @@ export async function buildMac({ root, electronDir, outRoot, version, arch = hos
     if (cpus.length > 1) mergeUniversal(first, await electronFor(electronDir, cpus[1], path.join(work, cpus[1])), log);
     fs.rmSync(out, { recursive: true, force: true });
     fs.mkdirSync(out, { recursive: true });
-    fs.renameSync(first, app);
+    placeBundle(first, app);
 
     // 2. Named Taskdesk: the executable, the helper apps and their executables, the Info.plists.
     const C = path.join(app, 'Contents');
