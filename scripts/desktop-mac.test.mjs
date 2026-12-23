@@ -96,7 +96,7 @@ test('helperPlistEdits: each helper is named after its bundle', () => {
   assert.equal(e.CFBundleShortVersionString, '1.2.3');
 });
 
-test('placeBundle: the app takes the build time, not the 1980-01-01 every entry of Electron\'s release zip has (#6283)', (t) => {
+test('placeBundle: the app takes the build time, not the 1980-01-01 every entry of Electron\'s release zip has, created and modified (#6283)', (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'td-bundle-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const electron = path.join(dir, 'Electron.app');
@@ -105,7 +105,10 @@ test('placeBundle: the app takes the build time, not the 1980-01-01 every entry 
   fs.utimesSync(electron, zipEpoch, zipEpoch);
   const built = new Date('2026-12-21T09:00:00Z');
   placeBundle(electron, path.join(dir, 'Taskdesk.app'), built);
-  assert.equal(fs.statSync(path.join(dir, 'Taskdesk.app')).mtime.toISOString(), built.toISOString());
+  const app = fs.statSync(path.join(dir, 'Taskdesk.app'));
+  assert.equal(app.mtime.toISOString(), built.toISOString());
+  if (process.platform === 'darwin') assert.ok(app.birthtime > zipEpoch, 'Finder\'s Date Created too');
+  assert.ok(fs.existsSync(path.join(dir, 'Taskdesk.app', 'Contents')));
   assert.ok(!fs.existsSync(electron));
 });
 

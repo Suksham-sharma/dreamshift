@@ -226,7 +226,9 @@ export function mergeUniversal(armDir, x64Dir, log = console.log) {
 }
 
 export function placeBundle(electronApp, app, now = new Date()) {
-  fs.renameSync(electronApp, app);
+  fs.mkdirSync(app);
+  for (const entry of fs.readdirSync(electronApp)) fs.renameSync(path.join(electronApp, entry), path.join(app, entry));
+  fs.rmdirSync(electronApp);
   fs.utimesSync(app, now, now);
 }
 
